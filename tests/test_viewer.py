@@ -252,6 +252,24 @@ def test_viewer_keeps_body_nodes_flat_and_plays_complete_body_poses() -> None:
     assert "previewButton.disabled=!state.version?.model.can_pose" in page
 
 
+def test_viewer_syncs_the_option_toggles_once_a_version_is_loaded() -> None:
+    """The toggles are computed only in ``syncOptions()``, so ``load`` has to
+    call it once the state they read has been set.
+
+    ``syncOptions()`` also runs at startup, on the line before the bootstrap is
+    fetched, where ``state.version`` and ``state.simulation`` are both still
+    null: Preview motion computes as disabled and Play simulation as hidden. If
+    ``load`` does not sync again, both stay that way until Part colors or Reset
+    happens to call it -- the two other callers are those same two buttons, one
+    disabled and one hidden.
+    """
+
+    page = (package_dir / "viewer.html").read_text(encoding="utf-8")
+    load_body = page.split("async function load(version){", 1)[1].split("\n", 1)[0]
+
+    assert "syncOptions()" in load_body
+
+
 def test_sdk_rpy_matrix_is_extrinsic_xyz() -> None:
     """Pin the convention the viewer is matched against."""
 
